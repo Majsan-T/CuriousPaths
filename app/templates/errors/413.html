@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Filen är för stor - CuriousPaths{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <div class="error-page">
+                <h1 class="display-1 text-muted">413</h1>
+                <h2 class="mb-4">Filen är för stor!</h2>
+                
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Filen du försökte ladda upp är för stor.</strong>
+                </div>
+                
+                <p class="text-muted mb-4">
+                    Den maximala filstorleken är <strong>16 MB</strong>. Problemet kan också bero på att du försökt att 
+                    ladda upp flera filer som tillsammans överstiger den maximala storleken.
+                </p>
+                
+                <div class="mb-4">
+                    <p><strong>Tips för att minska filstorleken:</strong></p>
+                    <ul class="list-unstyled text-muted">
+                        <li><i class="bi bi-check text-success"></i> Komprimera filen / filerna (t.ex. med TinyPNG)</li>
+                        <li><i class="bi bi-check text-success"></i> Ändra bildformat till WebP eller JPEG</li>
+                        <li><i class="bi bi-check text-success"></i> Beskär bilden till lämplig storlek</li>
+                    </ul>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-block">
+                    <a href="javascript:history.back()" class="btn btn-primary">
+                        <i class="bi bi-arrow-left"></i> Gå tillbaka
+                    </a>
+                    <a href="{{ url_for('blog.index') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-house"></i> Startsida
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

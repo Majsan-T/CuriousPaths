@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}Media-bibliotek - Admin{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="bi bi-images"></i> Media-bibliotek</h1>
+        <p class="text-muted">{{ total }} bilder totalt</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Filter & Sök -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Sök filnamn..." value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <select name="date" class="form-select">
+                    <option value="">Alla datum</option>
+                    {% for month in months %}
+                    <option value="{{ month }}" {% if date_filter == month %}selected{% endif %}>
+                        {{ month }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filtrera</button>
+            </div>
+            <div class="col-md-3">
+                <a href="{{ url_for('admin.media_library') }}" class="btn btn-secondary w-100">Rensa filter</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bilder Grid -->
+{% if images %}
+<div class="row g-3 mb-4">
+    {% for image in images %}
+    <div class="col-lg-2 col-md-3 col-sm-4 col-6">
+        <div class="card h-100 shadow-sm media-item">
+            <div class="position-relative" style="padding-top: 100%; overflow: hidden;">
+                <img src="{{ url_for('static', filename=image.url) }}" 
+                     class="position-absolute top-0 start-0 w-100 h-100" 
+                     style="object-fit: cover; cursor: pointer;"
+                     onclick="showImageModal('{{ image.filename }}', '{{ image.url }}', {{ image.size }}, '{{ image.created.strftime('%Y-%m-%d %H:%M') }}', {{ image.posts_using|length }})"
+                     alt="{{ image.filename }}">
+            </div>
+            <div class="card-body p-2">
+                <p class="mb-1 small text-truncate" title="{{ image.filename }}">
+                    <strong>{{ image.filename }}</strong>
+                </p>
+                <p class="mb-0 small text-muted">
+                    {{ (image.size / 1024) | round(1) }} KB
+                </p>
+                {% if image.posts_using %}
+                <span class="badge bg-success" title="Används av {{ image.posts_using|length }} inlägg">
+                    <i class="bi bi-link"></i> {{ image.posts_using|length }}
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if pages > 1 %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if page > 1 %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('admin.media_library', page=page-1, search=search, date=date_filter) }}">Föregående</a>
+        </li>
+        {% endif %}
+        
+        {% for p in range(1, pages + 1) %}
+            {% if p == page %}
+                <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+            {% elif p == 1 or p == pages or (p >= page - 2 and p <= page + 2) %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('admin.media_library', page=p, search=search, date=date_filter) }}">{{ p }}</a>
+                </li>
+            {% elif p == page - 3 or p == page + 3 %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if page < pages %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('admin.media_library', page=page+1, search=search, date=date_filter) }}">Nästa</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-images" style="font-size: 4rem; color: var(--text-muted);"></i>
+    <p class="text-muted mt-3">Inga bilder hittades</p>
+</div>
+{% endif %}
+
+<!-- Image Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalTitle"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <img id="modalImage" class="img-fluid mb-3" style="max-height: 500px; width: 100%; object-fit: contain;">
+                
+                <div class="mb-3">
+                    <strong>Filnamn:</strong> <span id="modalFilename"></span><br>
+                    <strong>Storlek:</strong> <span id="modalSize"></span><br>
+                    <strong>Uppladdad:</strong> <span id="modalDate"></span>
+                </div>
+                
+                <!-- Bildlänk -->
+                <div class="mb-3">
+                    <label class="form-label"><strong>Bildlänk:</strong></label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="imageUrl" readonly>
+                        <button class="btn btn-outline-secondary" onclick="copyImageUrl()">
+                            <i class="bi bi-clipboard"></i> Kopiera
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Används av inlägg -->
+                <div id="usageSection" style="display: none;">
+                    <h6><i class="bi bi-link"></i> Används av följande inlägg:</h6>
+                    <ul id="usageList" class="list-group mb-3"></ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Stäng</button>
+                <form method="POST" id="deleteForm" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger" id="deleteBtn">
+                        <i class="bi bi-trash"></i> Radera bild
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentImageFilename = '';
+
+function showImageModal(filename, url, size, created, postsCount) {
+    currentImageFilename = filename;
+    
+    // Uppdatera modal
+    document.getElementById('imageModalTitle').textContent = filename;
+    document.getElementById('modalImage').src = '/static/' + url;
+    document.getElementById('modalFilename').textContent = filename;
+    document.getElementById('modalSize').textContent = (size / 1024).toFixed(1) + ' KB';
+    document.getElementById('modalDate').textContent = created;
+    document.getElementById('imageUrl').value = window.location.origin + '/static/' + url;
+    
+    // Hämta användning
+    if (postsCount > 0) {
+        fetch('/admin/media/usage/' + filename)
+            .then(res => res.json())
+            .then(data => {
+                const usageList = document.getElementById('usageList');
+                usageList.innerHTML = '';
+                
+                data.posts.forEach(post => {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item';
+                    li.innerHTML = `<a href="${post.url}" target="_blank">${post.title}</a>`;
+                    usageList.appendChild(li);
+                });
+                
+                document.getElementById('usageSection').style.display = 'block';
+                document.getElementById('deleteBtn').disabled = true;
+                document.getElementById('deleteBtn').title = 'Kan inte radera - bilden används';
+            });
+    } else {
+        document.getElementById('usageSection').style.display = 'none';
+        document.getElementById('deleteBtn').disabled = false;
+        document.getElementById('deleteBtn').title = '';
+    }
+    
+    // Uppdatera radera-formulär
+    document.getElementById('deleteForm').action = '/admin/media/delete/' + filename;
+    
+    // Visa modal
+    new bootstrap.Modal(document.getElementById('imageModal')).show();
+}
+
+function copyImageUrl() {
+    const input = document.getElementById('imageUrl');
+    input.select();
+    document.execCommand('copy');
+    
+    // Visuell feedback
+    const btn = event.target.closest('button');
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="bi bi-check"></i> Kopierad!';
+    btn.classList.add('btn-success');
+    btn.classList.remove('btn-outline-secondary');
+    
+    setTimeout(() => {
+        btn.innerHTML = originalHTML;
+        btn.classList.remove('btn-success');
+        btn.classList.add('btn-outline-secondary');
+    }, 2000);
+}
+
+// Bekräfta radering
+document.getElementById('deleteForm').addEventListener('submit', function(e) {
+    if (!confirm('Är du säker på att du vill radera denna bild?')) {
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %}

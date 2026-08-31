@@ -1,0 +1,36 @@
+# Environment variables
+.env
+.env.production
+
+# Database
+*.db
+*.sqlite3
+instance/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploads (optional - kan commitas om du vill)
+app/static/uploads/blog/*.webp
+app/static/uploads/blog/*.jpg
+app/static/uploads/blog/*.png
+
+# Migrations (optional - kan commitas)
+# migrations/

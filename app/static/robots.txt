@@ -1,0 +1,20 @@
+# robots.txt - CuriousPaths
+
+# Tillåt alla sökmotorer
+User-agent: *
+Allow: /
+
+# Blockera admin-sidor
+Disallow: /admin/
+Disallow: /auth/login
+Disallow: /auth/register
+Disallow: /auth/reset-password
+
+# Blockera API-endpoints (om du lägger till senare)
+Disallow: /api/
+
+# Sitemap
+Sitemap: https://curiouspaths.se/sitemap.xml
+
+# Crawl-delay (valfritt, hjälper servern)
+Crawl-delay: 1

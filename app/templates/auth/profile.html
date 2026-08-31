@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Min profil - CuriousPaths{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <h2 class="mb-4">Min profil</h2>
+        
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Profilinformation</h5>
+                
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <th style="width: 150px;">Namn:</th>
+                            <td>{{ current_user.name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Email:</th>
+                            <td>{{ current_user.email }}</td>
+                        </tr>
+                        <tr>
+                            <th>Roller:</th>
+                            <td>
+                                {% for role in current_user.roles %}
+                                    <span class="badge bg-secondary">{{ role.name }}</span>
+                                {% endfor %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Medlem sedan:</th>
+                            <td>{{ current_user.created_at|datetime('long') if current_user.created_at else 'Okänt' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Senaste inloggning:</th>
+                            <td>{{ current_user.last_login|datetime('long') if current_user.last_login else 'Aldrig' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="mt-3">
+                    <a href="{{ url_for('auth.edit_profile') }}" class="btn btn-primary">Redigera profil</a>
+                    <a href="{{ url_for('auth.change_password') }}" class="btn btn-outline-secondary">Byt lösenord</a>
+                </div>
+                
+        
+                <!-- Efter "Byt lösenord"-sektion -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-shield-lock"></i> Tvåfaktorsautentisering (2FA)</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if current_user.two_factor_enabled %}
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i> 2FA är aktiverat
+                        </div>
+                        <p class="text-muted">
+                            Ditt konto är skyddat med tvåfaktorsautentisering.
+                        </p>
+                        <form method="POST" action="{{ url_for('auth.disable_2fa') }}" 
+                              onsubmit="return confirm('Är du säker på att du vill stänga av 2FA?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="bi bi-shield-x"></i> Stäng av 2FA
+                            </button>
+                        </form>
+                        {% else %}
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i> 2FA är inte aktiverat
+                        </div>
+                        <p class="text-muted">
+                            Aktivera tvåfaktorsautentisering för extra säkerhet.
+                        </p>
+                        <a href="{{ url_for('auth.setup_2fa') }}" class="btn btn-primary">
+                            <i class="bi bi-shield-plus"></i> Aktivera 2FA
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-body">
+                <h5 class="card-title">Aktivitet</h5>
+                
+                <p class="mb-2">
+                    <strong>Antal kommentarer:</strong> {{ current_user.comments.count() }}
+                </p>
+                
+                {% if current_user.has_role('admin') %}
+                <p class="mb-0">
+                    <strong>Antal blogginlägg:</strong> {{ current_user.posts.count() }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

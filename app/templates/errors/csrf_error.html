@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}CSRF-fel - CuriousPaths{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <div class="error-page">
+                <h1 class="display-1 text-muted">400</h1>
+                <h2 class="mb-4">Säkerhetsfel (CSRF)</h2>
+                
+                <div class="alert alert-danger">
+                    <i class="bi bi-shield-x"></i>
+                    <strong>Formuläret kunde inte skickas på grund av ett säkerhetsfel.</strong>
+                </div>
+                
+                <p class="text-muted mb-4">
+                    Detta kan hända om:
+                </p>
+                
+                <ul class="list-unstyled text-muted mb-4">
+                    <li><i class="bi bi-clock-history"></i> Din session har gått ut</li>
+                    <li><i class="bi bi-arrow-repeat"></i> Du försökte skicka samma formulär två gånger</li>
+                    <li><i class="bi bi-browser-chrome"></i> Du använder inkognito-läge eller blockerar cookies</li>
+                </ul>
+                
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Lösning:</strong> Gå tillbaka och ladda om sidan, sedan försök igen.
+                </div>
+                
+                <div class="d-grid gap-2 d-md-block">
+                    <a href="javascript:history.back()" class="btn btn-primary">
+                        <i class="bi bi-arrow-left"></i> Gå tillbaka
+                    </a>
+                    <a href="{{ url_for('blog.index') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-house"></i> Startsida
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Hantera kategorier - Admin{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="bi bi-folder"></i> Hantera kategorier</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('admin.new_category') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Ny kategori
+        </a>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Kategori-lista -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Alla kategorier ({{ categories|length }})</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Namn</th>
+                    <th>Titel</th>
+                    <th>Beskrivning</th>
+                    <th>Antal inlägg</th>
+                    <th>Åtgärder</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td><code>{{ category.name }}</code></td>
+                    <td>{{ category.title }}</td>
+                    <td>
+                        {% if category.description %}
+                            {{ category.description[:50] }}{% if category.description|length > 50 %}...{% endif %}
+                        {% else %}
+                            <span class="text-muted">–</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('blog.category', slug=category.name) }}">
+                            {{ category.posts.count() }} inlägg
+                        </a>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('admin.edit_category', category_id=category.id) }}" class="btn btn-sm btn-warning">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form method="POST" action="{{ url_for('admin.delete_category', category_id=category.id) }}" class="d-inline" onsubmit="return confirm('Radera kategori? (Endast om inga inlägg använder den)');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-danger" {% if category.posts.count() > 0 %}disabled{% endif %}>
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">Inga kategorier än.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="alert alert-info mt-4">
+    <i class="bi bi-info-circle"></i> <strong>Tips:</strong> Skapa nya kategorier med CLI-kommandot <code>flask seed-categories</code> eller lägg till direkt i databasen.
+</div>
+{% endblock %}

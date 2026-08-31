@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Cookie-policy - CuriousPaths{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <h1 class="mb-4">Cookie-policy</h1>
+        <p class="lead text-muted mb-5">Senast uppdaterad: {{ now.strftime('%Y-%m-%d') }}</p>
+        
+        <!-- Vad är cookies -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h3 class="mb-3">Vad är cookies?</h3>
+                <p>
+                    Cookies är små textfiler som lagras på din enhet (dator, surfplatta eller mobil) 
+                    när du besöker en webbplats. De hjälper webbplatsen att komma ihåg information 
+                    om ditt besök, vilket gör nästa besök enklare och tjänsten mer användbar.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Hur använder vi cookies -->
+        <div class="mb-5">
+            <h3 class="mb-3">Hur använder CuriousPaths cookies?</h3>
+            
+            <h5 class="mt-4 mb-3">Nödvändiga cookies (Alltid aktiva)</h5>
+            <p>Dessa cookies är nödvändiga för att webbplatsen ska fungera:</p>
+            <ul>
+                <li><strong>Session-cookies:</strong> Håller dig inloggad under ditt besök</li>
+                <li><strong>Säkerhetscookies:</strong> Skyddar mot CSRF-attacker och säkerhetshot</li>
+                <li><strong>Flash-meddelanden:</strong> Visar bekräftelser och felmeddelanden</li>
+            </ul>
+            
+            <h5 class="mt-4 mb-3">Funktionella cookies (Valbara)</h5>
+            <p>Dessa cookies förbättrar användarupplevelsen:</p>
+            <ul>
+                <li><strong>"Kom ihåg mig":</strong> Håller dig inloggad mellan besök</li>
+                <li><strong>Språkinställningar:</strong> Sparar dina preferenser</li>
+                <li><strong>Temainställningar:</strong> Kommer ihåg om du föredrar mörkt/ljust tema</li>
+            </ul>
+            
+            <h5 class="mt-4 mb-3">Statistik-cookies (Valbara)</h5>
+            <p>Dessa cookies hjälper mig förstå hur besökare använder webbplatsen:</p>
+            <ul>
+                <li><strong>Sidvisningar:</strong> Räknar hur många som besöker olika sidor</li>
+                <li><strong>Populära inlägg:</strong> Spårar vilka blogginlägg som är mest lästa</li>
+            </ul>
+        </div>
+        
+        <!-- Cookies som används -->
+        <div class="mb-5">
+            <h3 class="mb-3">Cookies som används på webbplatsen</h3>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Cookie-namn</th>
+                            <th>Syfte</th>
+                            <th>Giltighetstid</th>
+                            <th>Typ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>session</code></td>
+                            <td>Håller dig inloggad</td>
+                            <td>Session (tas bort vid stängning)</td>
+                            <td>Nödvändig</td>
+                        </tr>
+                        <tr>
+                            <td><code>csrf_token</code></td>
+                            <td>Säkerhet mot attacker</td>
+                            <td>Session</td>
+                            <td>Nödvändig</td>
+                        </tr>
+                        <tr>
+                            <td><code>remember_token</code></td>
+                            <td>"Kom ihåg mig"-funktion</td>
+                            <td>30 dagar</td>
+                            <td>Funktionell</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Hantera cookies -->
+        <div class="mb-5">
+            <h3 class="mb-3">Hur hanterar jag cookies?</h3>
+            <p>
+                Du kan när som helst ändra dina cookie-inställningar i din webbläsare. 
+                Observera att vissa funktioner på webbplatsen kanske inte fungerar korrekt om du blockerar cookies.
+            </p>
+            
+            <h5 class="mt-4 mb-3">Radera cookies i din webbläsare:</h5>
+            <ul>
+                <li><strong>Chrome:</strong> Inställningar → Sekretess och säkerhet → Radera webbinformation</li>
+                <li><strong>Firefox:</strong> Inställningar → Sekretess och säkerhet → Cookies och webbplatsdata</li>
+                <li><strong>Safari:</strong> Inställningar → Sekretess → Hantera webbplatsdata</li>
+                <li><strong>Edge:</strong> Inställningar → Cookies och webbplatstillstånd</li>
+            </ul>
+        </div>
+        
+        <!-- Tredjepartscookies -->
+        <div class="mb-5">
+            <h3 class="mb-3">Tredjepartscookies</h3>
+            <p>
+                För närvarande använder CuriousPaths <strong>inga tredjepartscookies</strong> 
+                från externa tjänster som Google Analytics eller sociala medier.
+            </p>
+            <p class="mb-0">
+                Om detta ändras kommer denna policy att uppdateras och du kommer att informeras.
+            </p>
+        </div>
+        
+        <!-- Kontakt -->
+        <div class="card shadow-sm" style="border-left: 4px solid var(--secondary-color);">
+            <div class="card-body p-4">
+                <h4 class="mb-3">Frågor om cookies?</h4>
+                <p class="mb-3">
+                    Om du har frågor om hur cookies används på CuriousPaths, kontakta mig gärna.
+                </p>
+                <a href="{{ url_for('pages.contact') }}" class="btn btn-primary">
+                    <i class="bi bi-envelope"></i> Kontakta mig
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

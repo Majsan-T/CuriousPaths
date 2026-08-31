@@ -1,0 +1,52 @@
+{# app/templates/macros/image_macros.html #}
+{# Makron för bildhantering med fallback #}
+
+{% macro post_image(post, css_class='', style='', use_gradient=False) %}
+    {% if post.image %}
+        {# Verklig bild finns #}
+        <img src="{{ url_for('static', filename=post.image) }}" 
+             class="{{ css_class }}" 
+             style="{{ style }}"
+             alt="{{ post.title }}">
+    {% elif use_gradient %}
+        {# CSS-gradient fallback – CuriousPaths koppar/brun #}
+        <div class="{{ css_class }}" 
+             style="{{ style }} background: linear-gradient(135deg, #B8925A 0%, #5A4636 100%); display: flex; align-items: center; justify-content: center;">
+            <i class="bi bi-file-text" style="font-size: 4rem; color: rgba(255,255,255,0.30);"></i>
+        </div>
+    {% else %}
+        {# Statisk placeholder-bild #}
+        <img src="{{ url_for('static', filename='images/placeholder.webp') }}" 
+             class="{{ css_class }}" 
+             style="{{ style }}"
+             alt="Placeholder">
+    {% endif %}
+{% endmacro %}
+
+{% macro category_image(category, css_class='', style='', use_gradient=False) %}
+    {% if category.image %}
+        <img src="{{ url_for('static', filename=category.image) }}" 
+             class="{{ css_class }}" 
+             style="{{ style }}"
+             alt="{{ category.title }}">
+    {% elif use_gradient %}
+        {# CSS-gradient fallback – CuriousPaths naturgrön/oliv #}
+        <div class="{{ css_class }}" 
+             style="{{ style }} background: linear-gradient(135deg, #A3B18A 0%, #5A4636 100%); display: flex; align-items: center; justify-content: center;">
+            <i class="bi bi-folder" style="font-size: 4rem; color: rgba(255,255,255,0.30);"></i>
+        </div>
+    {% else %}
+        <img src="{{ url_for('static', filename='images/placeholder-category.webp') }}" 
+             class="{{ css_class }}" 
+             style="{{ style }}"
+             alt="Kategori">
+    {% endif %}
+{% endmacro %}
+
+{% macro placeholder_gradient(css_class='', style='', icon='file-text') %}
+    {# Generisk gradient-placeholder – CuriousPaths koppar → brun #}
+    <div class="{{ css_class }}" 
+         style="{{ style }} background: linear-gradient(135deg, #B8925A 0%, #5A4636 100%); display: flex; align-items: center; justify-content: center;">
+        <i class="bi bi-{{ icon }}" style="font-size: 4rem; color: rgba(255,255,255,0.25);"></i>
+    </div>
+{% endmacro %}

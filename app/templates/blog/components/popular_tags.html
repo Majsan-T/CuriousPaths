@@ -1,0 +1,23 @@
+<!-- Popular Tags Cloud -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-tags"></i> Populära taggar</h5>
+    </div>
+    <div class="card-body">
+        {% if popular_tags %}
+        <div class="d-flex flex-wrap gap-2">
+            {% for tag in popular_tags %}
+            <a href="{{ url_for('blog.tag', slug=tag.slug) }}" 
+               class="badge text-decoration-none"
+               style="font-size: {{ 0.8 + (tag.post_count / max_tag_count * 0.6) }}rem; 
+                      background-color: var(--secondary-color);
+                      padding: 0.4em 0.8em;">
+                #{{ tag.name }} ({{ tag.post_count }})
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">Inga taggar ännu.</p>
+        {% endif %}
+    </div>
+</div>

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Om mig - CuriousPaths{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <h1 class="display-4 mb-3">Om CuriousPaths</h1>
+            <p class="lead text-muted">En resa genom teknik, utveckling och livslångt lärande</p>
+        </div>
+        
+        <!-- Intro -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-3 mb-md-0">
+                        {% set profile_image = 'images/profile.jpg' %}
+
+                        <!-- Försök visa profilbild, fallback till icon -->
+                        <img src="{{ url_for('static', filename=profile_image) }}" 
+                             alt="Maria Tingvall" 
+                             class="profile-image"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+
+                        <!-- Fallback icon (dold som standard) -->
+                        <div style="display: none; width: 150px; height: 150px; margin: 0 auto; border-radius: 50%; background: linear-gradient(135deg, #d4915c, #4a7c59); align-items: center; justify-content: center;">
+                            <i class="bi bi-person" style="font-size: 4rem; color: white;"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <h3 class="mb-3">Hej!</h3>
+                        <p>
+                            Välkommen till min blogg! Jag heter Maria Tingvall och här delar jag mina tankar, 
+                            erfarenheter och lärdomar inom webbutveckling, programmering och annat som väcker 
+                            min nyfikenhet.
+                        </p>
+                        <p>
+                            Jag brukar beskriva mig som en "multipotentialite" - en nyfiken problemlösare som älskar att dyka djupt in i nya intressen, lära 
+                            sig snabbt och bidra med mina kunskaper. Min breda bakgrund - från projektör av järnvägssignalsystem till barnmorska och vidare 
+                            till IT - har gett mig en unik förmåga att se mönster och samband. Jag har varit intresserrad av teknik i stort sett hela livet och 
+                            haft goda förebilder. Min programmeringsresa började på 80-talet med Commodore och fortsatte med webbutveckling och Python-projekt.
+                        </p>
+                        <p>
+                            Utöver teknik brinner jag för skapande i alla dess former: att skriva, sticka, virka, sy, snickra, odla, släktforska, baka, resa, 
+                            vandra och fota. Jag tror att kreativitet och problemlösning går hand i hand, och att det är viktigt att ha roligt på vägen.
+                        </p>
+                        <p>
+                            Jag hoppas att du hittar något som intresserar dig här! Kommentera gärna och dela din feedback.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Vad jag gör -->
+        <div class="mb-5">
+            <h2 class="mb-4">Vad jag gör här</h2>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="mb-3" style="font-size: 2rem; color: var(--primary-color);">
+                                <i class="bi bi-code-slash"></i>
+                            </div>
+                            <h4>Webbutveckling</h4>
+                            <p class="text-muted">
+                                Jag arbetar med Python, Flask, JavaScript och moderna webbteknologier 
+                                för att skapa användarvänliga applikationer.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="mb-3" style="font-size: 2rem; color: var(--secondary-color);">
+                                <i class="bi bi-lightbulb"></i>
+                            </div>
+                            <h4>Livslångt lärande</h4>
+                            <p class="text-muted">
+                                Jag tror på kontinuerligt lärande och delar gärna det jag lär mig 
+                                längs vägen med andra nyfikna själar.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Varför denna blogg -->
+        <div class="card shadow-sm mb-5" style="border-left: 4px solid var(--primary-color);">
+            <div class="card-body p-4">
+                <h3 class="mb-3">Varför denna blogg?</h3>
+                <p>
+                    CuriousPaths startade som en plats för mig att dokumentera min resa som utvecklare, 
+                    men har vuxit till något mer - en plattform där jag kan dela:
+                </p>
+                <ul class="mb-0">
+                    <li><strong>Tutorials och guider</strong> - Steg-för-steg genomgångar av tekniker jag lär mig</li>
+                    <li><strong>Projektdagböcker</strong> - Insikter från mina egna projekt</li>
+                    <li><strong>Tankar och reflektioner</strong> - Om teknik, karriär och allt däremellan</li>
+                    <li><strong>Resurser och tips</strong> - Verktyg och metoder som hjälper mig</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Teknisk stack -->
+        <div class="mb-5">
+            <h2 class="mb-4">Denna blogg är byggd med</h2>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="badge bg-primary" style="font-size: 0.875rem; padding: 0.5rem 1rem;">Python</span>
+                <span class="badge bg-primary" style="font-size: 0.875rem; padding: 0.5rem 1rem;">Flask</span>
+                <span class="badge bg-secondary" style="font-size: 0.875rem; padding: 0.5rem 1rem;">SQLAlchemy</span>
+                <span class="badge bg-secondary" style="font-size: 0.875rem; padding: 0.5rem 1rem;">Bootstrap 5</span>
+                <span class="badge" style="background: var(--accent-brown); font-size: 0.875rem; padding: 0.5rem 1rem;">Quill Editor</span>
+            </div>
+        </div>
+        
+        <!-- Call to action -->
+        <div class="text-center p-5" style="background: linear-gradient(135deg, rgba(212, 145, 92, 0.1), rgba(74, 124, 89, 0.1)); border-radius: var(--radius-lg);">
+            <h3 class="mb-3">Låt oss hålla kontakten!</h3>
+            <p class="mb-4">Har du frågor, feedback eller bara vill säga hej?</p>
+            <a href="{{ url_for('pages.contact') }}" class="btn btn-primary btn-lg">
+                <i class="bi bi-envelope"></i> Kontakta mig
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Integritetspolicy - CuriousPaths{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <h1 class="mb-4">Integritetspolicy</h1>
+        <p class="lead text-muted mb-5">Senast uppdaterad: {{ now.strftime('%Y-%m-%d') }}</p>
+        
+        <!-- Introduktion -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h3 class="mb-3">Introduktion</h3>
+                <p>
+                    Välkommen till CuriousPaths. Jag värnar om din integritet och vill vara transparent 
+                    med hur jag samlar in, använder och skyddar dina personuppgifter.
+                </p>
+                <p class="mb-0">
+                    Denna integritetspolicy förklarar vilka uppgifter som samlas in när du besöker 
+                    och använder denna webbplats, samt hur dessa uppgifter behandlas.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Vilka uppgifter samlas in -->
+        <div class="mb-5">
+            <h3 class="mb-3">Vilka uppgifter samlas in?</h3>
+            
+            <h5 class="mt-4 mb-3">Uppgifter du själv lämnar</h5>
+            <ul>
+                <li><strong>Registrering:</strong> När du skapar ett konto samlar jag in ditt namn och e-postadress.</li>
+                <li><strong>Kommentarer:</strong> När du kommenterar på blogginlägg sparas ditt användarnamn och kommentartext.</li>
+                <li><strong>Kontaktformulär:</strong> När du kontaktar mig via formuläret samlas namn, e-post och ditt meddelande in.</li>
+            </ul>
+            
+            <h5 class="mt-4 mb-3">Automatiskt insamlade uppgifter</h5>
+            <ul>
+                <li><strong>Cookies:</strong> Webbplatsen använder cookies för att förbättra användarupplevelsen. Se <a href="{{ url_for('pages.cookies') }}">Cookie-policy</a> för mer information.</li>
+                <li><strong>Statistik:</strong> Sidvisningar och klickstatistik samlas in anonymt för att förbättra innehållet.</li>
+                <li><strong>IP-adress:</strong> Din IP-adress loggas temporärt av säkerhetsskäl.</li>
+            </ul>
+        </div>
+        
+        <!-- Hur används uppgifterna -->
+        <div class="mb-5">
+            <h3 class="mb-3">Hur används dina uppgifter?</h3>
+            <p>Jag använder dina personuppgifter för att:</p>
+            <ul>
+                <li>Tillhandahålla och förbättra webbplatsens funktioner</li>
+                <li>Möjliggöra inloggning och hantering av ditt konto</li>
+                <li>Visa dina kommentarer och innehåll du skapat</li>
+                <li>Svara på dina frågor via kontaktformuläret</li>
+                <li>Skicka viktiga meddelanden om webbplatsen (om du har samtyckt)</li>
+                <li>Analysera användning av webbplatsen för att förbättra innehållet</li>
+            </ul>
+        </div>
+        
+        <!-- Delning med tredje part -->
+        <div class="mb-5">
+            <h3 class="mb-3">Delas dina uppgifter med någon?</h3>
+            <p>
+                Nej, jag säljer eller delar inte dina personuppgifter med tredje part i kommersiella syften. 
+                Uppgifter kan dock delas med:
+            </p>
+            <ul>
+                <li><strong>Webbhotell:</strong> Tekniska leverantörer som hanterar servrar där data lagras</li>
+                <li><strong>Myndigheter:</strong> Om det krävs enligt lag</li>
+            </ul>
+        </div>
+        
+        <!-- Dina rättigheter -->
+        <div class="mb-5">
+            <h3 class="mb-3">Dina rättigheter (GDPR)</h3>
+            <p>Enligt dataskyddsförordningen (GDPR) har du rätt att:</p>
+            <ul>
+                <li><strong>Få tillgång</strong> till dina personuppgifter</li>
+                <li><strong>Rätta</strong> felaktiga uppgifter</li>
+                <li><strong>Radera</strong> dina uppgifter ("rätten att bli glömd")</li>
+                <li><strong>Begränsa</strong> behandlingen av dina uppgifter</li>
+                <li><strong>Invända</strong> mot behandling</li>
+                <li><strong>Dataportabilitet</strong> - få dina uppgifter i ett strukturerat format</li>
+            </ul>
+            <p>
+                För att utöva dessa rättigheter, kontakta mig via 
+                <a href="{{ url_for('pages.contact') }}">kontaktformuläret</a>.
+            </p>
+        </div>
+        
+        <!-- Säkerhet -->
+        <div class="mb-5">
+            <h3 class="mb-3">Hur skyddas dina uppgifter?</h3>
+            <p>Jag vidtar följande säkerhetsåtgärder:</p>
+            <ul>
+                <li>Lösenord lagras krypterat (hashed)</li>
+                <li>HTTPS-kryptering för all kommunikation</li>
+                <li>Regelbundna säkerhetskopior</li>
+                <li>Begränsad åtkomst till databaser</li>
+            </ul>
+        </div>
+        
+        <!-- Ändringar -->
+        <div class="mb-5">
+            <h3 class="mb-3">Ändringar av policyn</h3>
+            <p>
+                Jag förbehåller mig rätten att uppdatera denna integritetspolicy. 
+                Ändringar publiceras på denna sida med uppdaterat datum.
+            </p>
+        </div>
+        
+        <!-- Kontakt -->
+        <div class="card shadow-sm" style="border-left: 4px solid var(--primary-color);">
+            <div class="card-body p-4">
+                <h4 class="mb-3">Har du frågor?</h4>
+                <p class="mb-3">
+                    Om du har frågor om hur dina personuppgifter hanteras är du välkommen att kontakta mig.
+                </p>
+                <a href="{{ url_for('pages.contact') }}" class="btn btn-primary">
+                    <i class="bi bi-envelope"></i> Kontakta mig
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

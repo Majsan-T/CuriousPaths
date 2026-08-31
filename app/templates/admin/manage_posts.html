@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+
+{% block title %}Hantera inlägg - Admin{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="bi bi-file-text"></i> Hantera inlägg</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('blog.new_post') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nytt inlägg
+        </a>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">Alla status</option>
+                    <option value="published" {% if request.args.get('status') == 'published' %}selected{% endif %}>Publicerade</option>
+                    <option value="draft" {% if request.args.get('status') == 'draft' %}selected{% endif %}>Utkast</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-select">
+                    <option value="">Alla kategorier</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if request.args.get('category') == cat.id|string %}selected{% endif %}>
+                        {{ cat.title }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Sök titel..." value="{{ request.args.get('search', '') }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filtrera</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bulk Actions Form -->
+<form method="POST" action="{{ url_for('admin.bulk_action') }}" id="bulkForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    
+    <!-- Bulk Actions Toolbar -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-body py-2">
+            <div class="row align-items-center">
+                <div class="col-md-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="selectAll">
+                        <label class="form-check-label" for="selectAll">
+                            Markera alla
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select name="action" class="form-select form-select-sm" required>
+                        <option value="">Välj åtgärd...</option>
+                        <option value="publish">Publicera nu (åsidosätter schemalagt datum)</option>
+                        <option value="unpublish">Avpublicera</option>
+                        <option value="delete">Radera</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-sm btn-primary w-100" onclick="return confirmBulkAction()">
+                        Verkställ
+                    </button>
+                </div>
+                <div class="col-md-4 text-end">
+                    <small class="text-muted">
+                        <span id="selectedCount">0</span> valda
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Posts Table -->
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th width="40"></th>
+                        <th>Titel</th>
+                        <th>Författare</th>
+                        <th>Kategori</th>
+                        <th>Status</th>
+                        <th>Visningar</th>
+                        <th>Datum</th>
+                        <th width="150">Åtgärder</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for post in posts.items %}
+                    <tr>
+                        <td>
+                            <input type="checkbox" class="form-check-input post-checkbox" name="post_ids" value="{{ post.id }}">
+                        </td>
+                        <td>
+                            <strong>{{ post.title }}</strong>
+                            {% if not post.is_published %}
+                            <span class="badge bg-warning text-dark">Utkast</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ post.author.name }}</td>
+                        <td>
+                            {% if post.category %}
+                            <span class="badge" style="background-color: var(--secondary-color);">
+                                {{ post.category.title }}
+                            </span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if post.is_published %}
+                            <span class="badge bg-success">Publicerad</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Utkast</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ post.views }}</td>
+                        <td>
+                            <small class="text-muted">
+                                {{ (post.created_at|swedish_time).strftime('%Y-%m-%d') }}
+                                {% if post.updated_at and (post.updated_at - post.created_at).total_seconds() > 60 %}
+                                <br>
+                                <span class="badge bg-info text-dark">
+                                    <i class="bi bi-pencil-square"></i> {{ (post.updated_at|swedish_time).strftime('%m-%d %H:%M') }}
+                                </span>
+                                {% endif %}
+                            </small>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('blog.show_post', slug=post.slug) }}" class="btn btn-outline-primary" target="_blank" title="Visa">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('blog.edit_post', post_id=post.id) }}" class="btn btn-outline-warning" title="Redigera">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <span class="delete-wrapper d-inline-block" data-bs-toggle="tooltip" data-bs-placement="top">
+                                    <button type="button" class="btn btn-outline-danger btn-delete" data-post-id="{{ post.id }}" title="Radera">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                            <p class="mb-0">Inga inlägg hittades</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</form>
+
+<!-- Pagination -->
+{% if posts.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if posts.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('admin.manage_posts', page=posts.prev_num, **request.args) }}">Föregående</a>
+        </li>
+        {% endif %}
+        
+        {% for page_num in posts.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                <li class="page-item {% if page_num == posts.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('admin.manage_posts', page=page_num, **request.args) }}">{{ page_num }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if posts.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('admin.manage_posts', page=posts.next_num, **request.args) }}">Nästa</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+<!-- Delete form (hidden) -->
+<form id="deleteForm" method="POST" style="display: none;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+</form>
+
+<script>
+// Select all checkbox
+document.getElementById('selectAll').addEventListener('change', function() {
+    const checkboxes = document.querySelectorAll('.post-checkbox');
+    checkboxes.forEach(cb => cb.checked = this.checked);
+    updateSelectedCount();
+    updateActionButtons();
+});
+
+// Update selected count
+document.querySelectorAll('.post-checkbox').forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+        updateSelectedCount();
+        updateActionButtons();
+    });
+});
+
+function updateSelectedCount() {
+    const count = document.querySelectorAll('.post-checkbox:checked').length;
+    document.getElementById('selectedCount').textContent = count;
+}
+
+function updateActionButtons() {
+    const hasSelected = document.querySelectorAll('.post-checkbox:checked').length > 0;
+    const deleteButtons = document.querySelectorAll('.btn-delete');
+    const deleteWrappers = document.querySelectorAll('.delete-wrapper');
+    
+    // Inaktivera individuella radera-knappar om checkboxes är markerade
+    deleteButtons.forEach((btn, index) => {
+        const wrapper = deleteWrappers[index];
+        
+        if (hasSelected) {
+            btn.disabled = true;
+            btn.style.pointerEvents = 'none';
+            wrapper.setAttribute('title', 'Avmarkera checkboxes för att radera enskilda inlägg');
+            wrapper.style.cursor = 'not-allowed';
+        } else {
+            btn.disabled = false;
+            btn.style.pointerEvents = 'auto';
+            wrapper.setAttribute('title', 'Radera inlägg');
+            wrapper.style.cursor = 'pointer';
+        }
+    });
+    
+    // Initiera Bootstrap tooltips om de finns
+    if (typeof bootstrap !== 'undefined') {
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+            // Ta bort gamla tooltips först
+            const oldTooltip = bootstrap.Tooltip.getInstance(tooltipTriggerEl);
+            if (oldTooltip) {
+                oldTooltip.dispose();
+            }
+            // Skapa nya
+            new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    }
+}
+
+// Confirm bulk action
+function confirmBulkAction() {
+    const action = document.querySelector('select[name="action"]').value;
+    const count = document.querySelectorAll('.post-checkbox:checked').length;
+    
+    if (count === 0) {
+        alert('Välj minst ett inlägg först.');
+        return false;
+    }
+    
+    if (!action) {
+        alert('Välj en åtgärd först.');
+        return false;
+    }
+    
+    let message = '';
+    if (action === 'delete') {
+        message = `Är du säker på att du vill radera ${count} inlägg? Detta kan inte ångras.`;
+    } else if (action === 'publish') {
+        message = `Publicera ${count} inlägg?`;
+    } else if (action === 'unpublish') {
+        message = `Avpublicera ${count} inlägg?`;
+    }
+    
+    return confirm(message);
+}
+
+// Delete single post
+function deletePost(postId) {
+    // Denna funktion körs aldrig när knappen är disabled, men vi behåller den för säkerhet
+    if (confirm('Är du säker på att du vill radera detta inlägg?')) {
+        const form = document.getElementById('deleteForm');
+        form.action = `/delete/${postId}`;
+        form.submit();
+    }
+}
+
+// Initialize on page load
+updateSelectedCount();
+updateActionButtons();
+
+document.querySelectorAll('.btn-delete').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const postId = this.getAttribute('data-post-id');
+        deletePost(postId);
+    });
+});
+</script>
+{% endblock %}

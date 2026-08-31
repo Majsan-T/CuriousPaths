@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Hantera taggar - Admin{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="bi bi-tags"></i> Hantera taggar</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('admin.new_tag') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Ny tagg
+        </a>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Tagg-lista -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Alla taggar ({{ tags|length }})</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Tagg</th>
+                    <th>Slug</th>
+                    <th>Antal inlägg</th>
+                    <th>Åtgärder</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tag in tags %}
+                <tr>
+                    <td>
+                        <span class="badge bg-secondary">#{{ tag.name }}</span>
+                    </td>
+                    <td><code>{{ tag.slug }}</code></td>
+                    <td>
+                        <a href="{{ url_for('blog.tag', slug=tag.slug) }}">
+                            {{ tag.post_count }} inlägg
+                        </a>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('admin.edit_tag', tag_id=tag.id) }}" class="btn btn-sm btn-warning">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form method="POST" action="{{ url_for('admin.delete_tag', tag_id=tag.id) }}" class="d-inline" onsubmit="return confirm('Radera tagg?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">Inga taggar än.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="alert alert-info mt-4">
+    <i class="bi bi-info-circle"></i> <strong>Tips:</strong> Skapa nya taggar med CLI-kommandot <code>flask seed-tags</code> eller lägg till direkt i databasen.
+</div>
+{% endblock %}

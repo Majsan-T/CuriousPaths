@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Hantera användare - Admin{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="bi bi-people"></i> Hantera användare</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Användarlista -->
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>E-post</th>
+                    <th>Namn</th>
+                    <th>Roller</th>
+                    <th>Ändra roller</th>
+                    <th>Registrerad</th>
+                    <th>Radera</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.name }}</td>
+                    <td>
+                        {% for role in user.roles %}
+                        <span class="badge bg-{{ 'danger' if role.name == 'admin' else 'secondary' }}">
+                            {{ role.name }}
+                        </span>
+                        {% endfor %}
+                    </td>
+                    <td>{{ user.created_at|time_ago if user.created_at else 'Okänt' }}</td>
+                    <td>
+                        {% if user.id != current_user.id %}
+                        <div class="btn-group btn-group-sm">
+                            {% for role in roles %}
+                            <form method="POST" action="{{ url_for('admin.toggle_user_role', user_id=user.id, role_name=role.name) }}" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-outline-{{ 'danger' if role in user.roles else 'secondary' }}" title="Toggle {{ role.name }}">
+                                    {{ '✓' if role in user.roles else '+' }} {{ role.name }}
+                                </button>
+                            </form>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <span class="text-muted">Du själv</span>
+                        {% endif %}
+                    </td>
+                    
+                    <td>
+                        {% if user.id != current_user.id %}
+                        <form method="POST" action="{{ url_for('admin.delete_user', user_id=user.id) }}" class="d-inline" onsubmit="return confirm('Är du säker på att du vill radera denna användare?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i> Radera
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted small">Ditt konto</span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">Inga användare än.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

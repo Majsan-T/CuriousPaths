@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% import "macros/image_macros.html" as img %}
+
+{% block title %}Blogg - CuriousPaths{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>Blogg</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        {% if current_user.is_authenticated and current_user.has_role('admin') %}
+        <a href="{{ url_for('blog.new_post') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nytt inlägg
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Sök & Filter -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('blog.index') }}">
+            <div class="row g-3">
+                <!-- Sökfält -->
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" 
+                               name="search" 
+                               class="form-control" 
+                               placeholder="Sök i titel, underrubrik eller innehåll..." 
+                               value="{{ search }}"
+                               autofocus>
+                    </div>
+                </div>
+                
+                <!-- Kategori-filter -->
+                <div class="col-md-3">
+                    <select name="category" class="form-select">
+                        <option value="">Alla kategorier</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>
+                            {{ cat.title }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Sortering -->
+                <div class="col-md-2">
+                    <select name="sort" class="form-select">
+                        <option value="desc" {% if sort == 'desc' %}selected{% endif %}>Nyast först</option>
+                        <option value="asc" {% if sort == 'asc' %}selected{% endif %}>Äldst först</option>
+                    </select>
+                </div>
+                
+                <!-- Knappar -->
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        Sök
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Aktiva filter (visa om sök/filter är aktivt) -->
+            {% if search or selected_category %}
+            <div class="mt-3">
+                <small class="text-muted">Aktiva filter:</small>
+                {% if search %}
+                <span class="badge bg-primary">
+                    Sök: "{{ search }}"
+                    <a href="{{ url_for('blog.index', category=selected_category, sort=sort) }}" class="text-white ms-1" style="text-decoration: none;">×</a>
+                </span>
+                {% endif %}
+                {% if selected_category %}
+                <span class="badge bg-secondary">
+                    Kategori: {{ categories|selectattr('id', 'equalto', selected_category)|map(attribute='title')|first }}
+                    <a href="{{ url_for('blog.index', search=search, sort=sort) }}" class="text-white ms-1" style="text-decoration: none;">×</a>
+                </span>
+                {% endif %}
+                <a href="{{ url_for('blog.index') }}" class="btn btn-sm btn-outline-secondary ms-2">
+                    <i class="bi bi-x-circle"></i> Rensa alla filter
+                </a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- Popular Tags -->
+{% include 'blog/components/popular_tags.html' %}
+
+<!-- Resultat -->
+{% if search or selected_category %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> 
+    Visar {{ pagination.total }} resultat
+</div>
+{% endif %}
+
+<!-- Inlägg -->
+{% if posts %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
+    {% for post in posts %}
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            {{ img.post_image(post, css_class='card-img-top', style='height: 200px; object-fit: cover;', use_gradient=True) }}
+            
+            <div class="card-body">
+                <h5 class="card-title">
+                    <a href="{{ url_for('blog.show_post', post_id=post.id) }}" class="text-decoration-none text-dark">
+                        {{ post.title }}
+                    </a>
+                </h5>
+                
+                {% if post.subtitle %}
+                <p class="card-text text-muted">{{ post.subtitle }}</p>
+                {% endif %}
+                
+                <p class="card-text">{{ post.body|truncate_html(150) }}</p>
+
+                <p class="card-text">
+                    <small class="text-muted">
+                        <i class="bi bi-calendar"></i> {{ ((post.published_at or post.created_at)|swedish_time).strftime('%Y-%m-%d') }}
+
+                        {% if post.updated_at and (post.updated_at - post.created_at).total_seconds() > 60 %}
+                        <span class="mx-1">•</span>
+                        <i class="bi bi-pencil-square"></i> Uppdaterad
+                        {% endif %}
+        
+                        <span class="mx-2">•</span>
+                        <i class="bi bi-clock"></i> {{ post.body|reading_time }}
+                        {% if post.category %}
+                        <span class="mx-2">•</span>
+                        <i class="bi bi-folder"></i> {{ post.category.title }}
+                        {% endif %}
+                    </small>
+                </p>
+            </div>
+            
+            <div class="card-footer bg-transparent">
+                <small class="text-muted">
+                    <i class="bi bi-calendar"></i> {{ (post.published_at or post.created_at)|time_ago }}
+                    <span class="ms-2"><i class="bi bi-eye"></i> {{ post.views }}</span>
+                    {% if post.comment_count > 0 %}
+                    <span class="ms-2"><i class="bi bi-chat"></i> {{ post.comment_count }}</span>
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if pagination.pages > 1 %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if pagination.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('blog.index', page=pagination.prev_num, search=search, category=selected_category, sort=sort) }}">Föregående</a>
+        </li>
+        {% endif %}
+        
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('blog.index', page=page_num, search=search, category=selected_category, sort=sort) }}">{{ page_num }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if pagination.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('blog.index', page=pagination.next_num, search=search, category=selected_category, sort=sort) }}">Nästa</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="alert alert-info text-center">
+    <i class="bi bi-info-circle"></i> Inga blogginlägg hittades.
+</div>
+{% endif %}
+{% endblock %}

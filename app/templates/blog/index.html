@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Välkommen - CuriousPaths{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-3 mb-4">Välkommen till CuriousPaths</h1>
+    <p class="lead mb-5">Din personliga blogg om det som intresserar dig mest.</p>
+    
+    {% if current_user.is_authenticated %}
+        <div class="alert alert-success" role="alert">
+            <h4 class="alert-heading">Du är inloggad!</h4>
+            <p>Välkommen tillbaka, <strong>{{ current_user.name }}</strong>!</p>
+            <hr>
+            <p class="mb-0">
+                <a href="{{ url_for('auth.profile') }}" class="btn btn-success">Gå till min profil</a>
+            </p>
+        </div>
+    {% else %}
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <h3 class="mb-4">Kom igång</h3>
+                        <p class="mb-4">Skapa ett konto eller logga in för att kommentera blogginlägg.</p>
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Skapa konto</a>
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg">Logga in</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    
+    <div class="mt-5">
+        <p class="text-muted">
+            <small>Blogg-funktionen kommer snart...</small>
+        </p>
+    </div>
+</div>
+{% endblock %}

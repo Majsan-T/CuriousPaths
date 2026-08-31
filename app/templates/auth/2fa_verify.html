@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Tvåfaktorsverifiering - CuriousPaths{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <h2 class="text-center mb-4">
+                        <i class="bi bi-shield-check"></i> Tvåfaktorsverifiering
+                    </h2>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-phone"></i> 
+                        Ange den 6-siffriga koden från din Authenticator-app
+                    </div>
+                    
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            <label for="code" class="form-label">Verifieringskod</label>
+                            {{ form.code(class="form-control form-control-lg text-center" + (" is-invalid" if form.code.errors else ""), 
+                                       placeholder="123456",
+                                       autofocus=true,
+                                       style="letter-spacing: 0.3em; font-size: 1.3rem;") }}
+                            {% if form.code.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.code.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                            <small class="text-muted">6 siffror från appen</small>
+                        </div>
+                        
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-primary btn-lg") }}
+                        </div>
+                    </form>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Backup-kod sektion -->
+                    <div class="text-center">
+                        <details class="text-start">
+                            <summary class="text-primary mb-3" style="cursor: pointer; list-style: none;">
+                                <i class="bi bi-key"></i> Har du inte tillgång till appen? Använd backup-kod
+                            </summary>
+                            
+                            <div class="alert alert-warning">
+                                <strong>Så här använder du backup-kod:</strong>
+                                <ol class="mb-0 mt-2">
+                                    <li>Ange din 8-siffriga backup-kod i fältet ovan</li>
+                                    <li>Exempel: <code>189DB004</code></li>
+                                    <li>Klicka "Verifiera"</li>
+                                </ol>
+                            </div>
+                            
+                            <p class="text-muted small mb-0">
+                                <i class="bi bi-info-circle"></i> 
+                                Varje backup-kod kan bara användas en gång.
+                            </p>
+                        </details>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('auth.logout') }}" class="text-muted small">
+                            <i class="bi bi-arrow-left"></i> Avbryt och logga ut
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - CuriousPaths{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1><i class="bi bi-speedometer2"></i> Admin Dashboard</h1>
+        <p class="text-muted">Översikt och statistik</p>
+    </div>
+</div>
+
+<!-- Statistik-kort -->
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <div class="card text-white shadow-sm" style="background: linear-gradient(135deg, #d4915c 0%, #e8a574 100%); border: none;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="card-title mb-0"><i class="bi bi-file-text"></i> Inlägg</h5>
+                </div>
+                <h2 class="mb-2">{{ total_posts }}</h2>
+                <small style="opacity: 0.9;">{{ published_posts }} publicerade, {{ draft_posts }} utkast</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white shadow-sm" style="background: linear-gradient(135deg, #d4915c 0%, #e8a574 100%); border: none;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="card-title mb-0"><i class="bi bi-chat"></i> Kommentarer</h5>
+                </div>
+                <h2 class="mb-2">{{ total_comments }}</h2>
+                <small style="opacity: 0.9;">{{ pending_comments }} väntar på godkännande</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white shadow-sm" style="background: linear-gradient(135deg, #d4915c 0%, #e8a574 100%); border: none;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="card-title mb-0"><i class="bi bi-people"></i> Användare</h5>
+                </div>
+                <h2 class="mb-2">{{ total_users }}</h2>
+                <small style="opacity: 0.9;">Registrerade konton</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Media-bibliotek -->
+    <div class="col-md-3">
+        <div class="card text-white shadow-sm" style="background: linear-gradient(135deg, #d4915c 0%, #e8a574 100%); border: none;;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="card-title mb-0"><i class="bi bi-images"></i> Media</h5>
+                </div>
+                <h2 class="mb-2">{{ media_count }}</h2>
+                <small style="opacity: 0.9;">Uppladdad media</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white shadow-sm" style="background: linear-gradient(135deg, #d4915c 0%, #e8a574 100%); border: none;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="card-title mb-0"><i class="bi bi-eye"></i> Visningar</h5>
+                </div>
+                <h2 class="mb-2">{{ total_views }}</h2>
+                <small style="opacity: 0.9;">Totalt antal visningar</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Snabbåtkomst -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h3 class="mb-3">Snabbåtkomst</h3>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('blog.new_post') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nytt inlägg
+            </a>
+            <a href="{{ url_for('admin.manage_posts') }}" class="btn btn-outline-primary">
+                <i class="bi bi-list"></i> Hantera inlägg
+            </a>
+            <a href="{{ url_for('admin.manage_categories') }}" class="btn btn-outline-secondary" style="border-color: #4a7c59; color: #4a7c59;">
+                <i class="bi bi-folder"></i> Kategorier
+            </a>
+            <a href="{{ url_for('admin.manage_tags') }}" class="btn btn-outline-secondary" style="border-color: #4a7c59; color: #4a7c59;">
+                <i class="bi bi-tags"></i> Taggar
+            </a>
+            <a href="{{ url_for('admin.manage_comments') }}" class="btn btn-outline-secondary" style="border-color: #6b9f7f; color: #6b9f7f;">
+                <i class="bi bi-chat-dots"></i> Kommentarer
+            </a>
+            <a href="{{ url_for('admin.manage_users') }}" class="btn btn-outline-secondary" style="border-color: #6b9f7f; color: #6b9f7f;">
+                <i class="bi bi-people"></i> Användare
+            </a>
+            <a href="{{ url_for('admin.media_library') }}" class="btn btn-outline-secondary" style="border-color: #6b9f7f; color: #6b9f7f;">
+                <i class="bi bi-images"></i> Hantera media
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Två kolumner -->
+<div class="row">
+    <!-- Vänster kolumn -->
+    <div class="col-lg-6">
+        <!-- Senaste inläggen -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Senaste inläggen</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for post in recent_posts %}
+                <a href="{{ url_for('blog.show_post', post_id=post.id) }}" class="list-group-item list-group-item-action">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">{{ post.title }}</h6>
+                        <small class="text-muted">{{ post.created_at|time_ago }}</small>
+                    </div>
+                    <small class="text-muted">
+                        <span class="badge bg-{{ 'success' if post.is_published else 'warning' }}">
+                            {{ 'Publicerad' if post.is_published else 'Utkast' }}
+                        </span>
+                        <i class="bi bi-eye ms-2"></i> {{ post.views }}
+                        <i class="bi bi-chat ms-2"></i> {{ post.comments.count() }}
+                    </small>
+                </a>
+                {% else %}
+                <div class="list-group-item">Inga inlägg än.</div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Mest visade inlägg -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-star"></i> Mest visade inlägg</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for post in popular_posts %}
+                <a href="{{ url_for('blog.show_post', post_id=post.id) }}" class="list-group-item list-group-item-action">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">{{ post.title }}</h6>
+                        <span class="badge bg-primary">{{ post.views }} visningar</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Höger kolumn -->
+    <div class="col-lg-6">
+        <!-- Senaste kommentarerna -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-chat-left-text"></i> Senaste kommentarerna</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for comment in recent_comments %}
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between align-items-start">
+                        <div>
+                                <h6 class="mb-1">{{ comment.author.name if comment.author else 'Anonym' }}</h6>
+                                <p class="mb-1 text-muted small">{{ comment.text[:100] }}...</p>
+                                <small class="text-muted">
+                                    På: <a href="{{ url_for('blog.show_post', post_id=comment.post_id) }}">{{ comment.post.title[:30] }}...</a>
+                                </small>
+                            </div>
+                            <small class="text-muted">{{ comment.created_at|time_ago }}</small>
+                        </div>
+                    {% if not comment.approved %}
+                    <form method="POST" action="{{ url_for('admin.approve_comment', comment_id=comment.id) }}" class="d-inline mt-2">
+                        <button type="submit" class="btn btn-sm btn-success">
+                            <i class="bi bi-check-circle"></i> Godkänn
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="list-group-item">Inga kommentarer än.</div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Statistik senaste månaden -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> Senaste 30 dagarna</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h3 class="text-primary">{{ posts_last_month }}</h3>
+                        <p class="text-muted mb-0">Nya inlägg</p>
+                    </div>
+                    <div class="col-6">
+                        <h3 class="text-success">{{ comments_last_month }}</h3>
+                        <p class="text-muted mb-0">Nya kommentarer</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

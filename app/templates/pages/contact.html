@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Kontakt - CuriousPaths{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <h1 class="display-4 mb-3">Kontakta mig</h1>
+            <p class="lead text-muted">Jag svarar så snart jag kan!</p>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Formulär -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <h3 class="mb-4">Skicka ett meddelande</h3>
+                        
+                        <form method="POST">
+                            {{ form.hidden_tag() }}
+                            
+                            <!-- Namn -->
+                            <div class="mb-3">
+                                {{ form.name.label(class="form-label") }}
+                                {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder="Ditt namn") }}
+                                {% if form.name.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.name.errors %}{{ error }}{% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Email -->
+                            <div class="mb-3">
+                                {{ form.email.label(class="form-label") }}
+                                {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="din.email@exempel.se") }}
+                                {% if form.email.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.email.errors %}{{ error }}{% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Ämne -->
+                            <div class="mb-3">
+                                {{ form.subject.label(class="form-label") }}
+                                {{ form.subject(class="form-control" + (" is-invalid" if form.subject.errors else ""), placeholder="Vad handlar det om?") }}
+                                {% if form.subject.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.subject.errors %}{{ error }}{% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Meddelande -->
+                            <div class="mb-3">
+                                {{ form.message.label(class="form-label") }}
+                                {{ form.message(class="form-control" + (" is-invalid" if form.message.errors else ""), rows=6, placeholder="Skriv ditt meddelande här...") }}
+                                {% if form.message.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.message.errors %}{{ error }}{% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Submit -->
+                            {{ form.submit(class="btn btn-primary btn-lg w-100") }}
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Info sidebar -->
+            <div class="col-lg-4">
+                <!-- Kontaktinfo -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="bi bi-info-circle"></i> Information
+                        </h5>
+                        <p class="small text-muted mb-0">
+                            Jag försöker svara på alla meddelanden inom 24-48 timmar. 
+                            För brådskande ärenden, ange detta i ämnesraden.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Andra sätt att nå mig -->
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="bi bi-share"></i> Hitta mig även här
+                        </h5>
+                        <div class="d-grid gap-2">
+                            <a href="https://github.com/Majsan-T" class="btn btn-outline-secondary btn-sm" target="_blank">
+                                <i class="bi bi-github"></i> GitHub
+                            </a>
+                            <a href="https://www.linkedin.com/in/maria-tingvall/" class="btn btn-outline-secondary btn-sm" target="_blank">
+                                <i class="bi bi-linkedin"></i> LinkedIn
+                            </a>
+                            <!--  <a href="https://twitter.com/dinprofil" class="btn btn-outline-secondary btn-sm" target="_blank">
+                                <i class="bi bi-twitter"></i> Twitter
+                            </a> -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

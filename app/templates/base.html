@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Primary Meta Tags -->
+    <title>{% block title %}{{ meta.title if meta else 'CuriousPaths - Webbutveckling & Programmering' }}{% endblock %}</title>
+    <meta name="title" content="{% block meta_title %}{{ meta.title if meta else 'CuriousPaths - Webbutveckling & Programmering' }}{% endblock %}">
+    <meta name="description" content="{% block meta_description %}{{ meta.description if meta else 'En blogg om webbutveckling, programmering och livslångt lärande.' }}{% endblock %}">
+    <meta name="author" content="{% block meta_author %}{{ meta.author if meta and meta.author else 'CuriousPaths' }}{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}webbutveckling, programmering, python, flask, javascript, tutorial, guide{% endblock %}">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="{% block canonical %}{{ meta.url if meta else request.url }}{% endblock %}">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="{% block og_type %}{{ meta.type if meta else 'website' }}{% endblock %}">
+    <meta property="og:url" content="{% block og_url %}{{ meta.url if meta else request.url }}{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}{{ meta.title if meta else 'CuriousPaths' }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ meta.description if meta else 'En blogg om webbutveckling och programmering.' }}{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}{{ meta.image if meta else url_for('static', filename='images/og-default.png', _external=True) }}{% endblock %}">
+    <meta property="og:site_name" content="CuriousPaths">
+    {% if meta and meta.type == 'article' %}
+    <meta property="article:author" content="{{ meta.author }}">
+    {% endif %}
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="{% block twitter_card %}{{ meta.twitter_card if meta else 'summary_large_image' }}{% endblock %}">
+    <meta property="twitter:url" content="{% block twitter_url %}{{ meta.url if meta else request.url }}{% endblock %}">
+    <meta property="twitter:title" content="{% block twitter_title %}{{ meta.title if meta else 'CuriousPaths' }}{% endblock %}">
+    <meta property="twitter:description" content="{% block twitter_description %}{{ meta.description if meta else 'En blogg om webbutveckling och programmering.' }}{% endblock %}">
+    <meta property="twitter:image" content="{% block twitter_image %}{{ meta.image if meta else url_for('static', filename='images/og-default.png', _external=True) }}{% endblock %}">
+    {% if meta and meta.twitter_site %}
+    <meta property="twitter:site" content="{{ meta.twitter_site }}">
+    {% endif %}
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    
+    <!-- RSS Feed -->
+    <link rel="alternate" type="application/rss+xml" title="CuriousPaths RSS Feed" href="{{ url_for('blog.rss_feed', _external=True) }}">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">CuriousPaths</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.index') }}">Hem</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('blog.index') }}">Blogg</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('pages.about') }}">Om</a>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.profile') }}">Profil</a>
+                        </li>
+                        {% if current_user.has_role('admin') %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('blog.new_post') }}">Nytt inlägg</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+                                <i class="bi bi-speedometer2"></i> Admin
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.logout') }}">Logga ut</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.login') }}">Logga in</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.register') }}">Registrera</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Content -->
+    <main class="container my-5">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-white mt-5">
+        <div class="container py-5">
+            <div class="row g-4">
+                <!-- Om CuriousPaths -->
+                <div class="col-lg-4 col-md-6">
+                    <h5 class="mb-3" style="color: var(--accent-warm);">CuriousPaths</h5>
+                    <p class="small mb-3" style="opacity: 0.9;">
+                        En blogg om webbutveckling, programmering och livslångt lärande. 
+                        Följ med på min resa genom teknikens värld.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="https://github.com/Majsan-T" class="text-white" target="_blank" aria-label="GitHub">
+                            <i class="bi bi-github" style="font-size: 1.5rem;"></i>
+                        </a>
+                        <a href="https://www.linkedin.com/in/maria-tingvall/" class="text-white" target="_blank" aria-label="LinkedIn">
+                            <i class="bi bi-linkedin" style="font-size: 1.5rem;"></i>
+                        </a>
+                        <!--  <a href="https://twitter.com/dinprofil" class="text-white" target="_blank" aria-label="Twitter">
+                            <i class="bi bi-twitter" style="font-size: 1.5rem;"></i>
+                        </a> -->
+                    </div>
+                </div>
+
+                <!-- Snabblänkar -->
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="mb-3" style="color: var(--accent-warm);">Utforska</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <a href="{{ url_for('blog.index') }}" class="text-white text-decoration-none" style="opacity: 0.9;">
+                                <i class="bi bi-arrow-right-short"></i> Blogg
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="{{ url_for('pages.about') }}" class="text-white text-decoration-none" style="opacity: 0.9;">
+                                <i class="bi bi-arrow-right-short"></i> Om mig
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="{{ url_for('pages.contact') }}" class="text-white text-decoration-none" style="opacity: 0.9;">
+                                <i class="bi bi-arrow-right-short"></i> Kontakt
+                            </a>
+                        </li>
+                        {% if current_user.is_authenticated and current_user.has_role('admin') %}
+                        <li class="mb-2">
+                            <a href="{{ url_for('admin.dashboard') }}" class="text-white text-decoration-none" style="opacity: 0.9;">
+                                <i class="bi bi-arrow-right-short"></i> Admin
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <!-- Kategorier -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="mb-3" style="color: var(--accent-warm);">Kategorier</h5>
+                    <ul class="list-unstyled">
+                        {% set footer_categories = [] %}
+                        {% if config %}
+                            {# Hämta kategorier dynamiskt #}
+                            <li class="mb-2">
+                                <a href="{{ url_for('blog.index') }}" class="text-white text-decoration-none" style="opacity: 0.9;">
+                                    <i class="bi bi-arrow-right-short"></i> Alla inlägg
+                                </a>
+                            </li>
+                        {% endif %}
+                        <li class="mb-2">
+                            <a href="{{ url_for('blog.index') }}?sort=desc" class="text-white text-decoration-none" style="opacity: 0.9;">
+                                <i class="bi bi-arrow-right-short"></i> Senaste inläggen
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Juridiskt -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="mb-3" style="color: var(--accent-warm);">Information</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <a href="{{ url_for('pages.privacy') }}" class="text-white text-decoration-none" style="opacity: 0.9;">
+                                <i class="bi bi-arrow-right-short"></i> Integritetspolicy
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="{{ url_for('pages.cookies') }}" class="text-white text-decoration-none" style="opacity: 0.9;">
+                                <i class="bi bi-arrow-right-short"></i> Cookie-policy
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="{{ url_for('pages.contact') }}" class="text-white text-decoration-none" style="opacity: 0.9;">
+                                <i class="bi bi-arrow-right-short"></i> Feedback
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="{{ url_for('blog.sitemap') }}" class="text-white text-decoration-none" style="opacity: 0.9;">
+                                <i class="bi bi-map"></i> Sitemap
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="{{ url_for('blog.rss_feed') }}" class="text-white text-decoration-none" style="opacity: 0.9;">
+                                <i class="bi bi-rss"></i> RSS Feed
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Copyright -->
+            <hr style="border-color: rgba(255,255,255,0.2); margin: 2rem 0 1.5rem;">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0 small" style="opacity: 0.8;">
+                        &copy; {{ now.year }} CuriousPaths. Byggd med <i class="bi bi-heart-fill text-danger"></i> och Flask.
+                    </p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <p class="mb-0 small" style="opacity: 0.8;">
+                        Designad och utvecklad av <a href="{{ url_for('pages.about') }}" class="text-white">Maria Tingvall</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    <!-- Extra JS från child-templates -->
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

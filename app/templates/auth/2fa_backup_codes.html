@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}2FA Backup-koder - CuriousPaths{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <h2 class="text-center mb-4">
+                        <i class="bi bi-check-circle text-success"></i> 2FA Aktiverat!
+                    </h2>
+                    
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> 
+                        <strong>VIKTIGT!</strong> Spara dessa backup-koder säkert. 
+                        Du kan använda dem om du förlorar tillgång till din telefon.
+                    </div>
+                    
+                    <h5 class="mb-3">Dina Backup-koder:</h5>
+                    
+                    <div class="bg-light p-4 mb-4" style="font-family: monospace;">
+                        {% for code in backup_codes %}
+                        <div class="mb-2">
+                            <i class="bi bi-key text-primary"></i> 
+                            <strong>{{ code[:4] }}-{{ code[4:] }}</strong>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <small>
+                            <i class="bi bi-info-circle"></i> 
+                            Varje kod kan användas en gång. Skapa nya koder om de tar slut.
+                        </small>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" onclick="window.print()">
+                            <i class="bi bi-printer"></i> Skriv ut
+                        </button>
+                        <a href="{{ url_for('auth.profile') }}" class="btn btn-primary">
+                            Fortsätt till profil
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Registrera - CuriousPaths{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="card-title text-center mb-4">Skapa konto</h2>
+                
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <!-- Namn -->
+                    <div class="mb-3">
+                        {{ form.name.label(class="form-label") }}
+                        {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder="Ditt namn") }}
+                        {% if form.name.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.name.errors %}{{ error }}{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Email -->
+                    <div class="mb-3">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="din.email@exempel.se") }}
+                        {% if form.email.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.email.errors %}{{ error }}{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Lösenord -->
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Välj ett starkt lösenord") }}
+                        <small class="form-text text-muted">
+                            Lösenordet måste vara minst 8 tecken och innehålla stora/små bokstäver samt siffror.
+                        </small>
+                        {% if form.password.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.password.errors %}{{ error }}<br>{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Bekräfta lösenord -->
+                    <div class="mb-3">
+                        {{ form.confirm_password.label(class="form-label") }}
+                        {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else ""), placeholder="Upprepa lösenordet") }}
+                        {% if form.confirm_password.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.confirm_password.errors %}{{ error }}{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Submit -->
+                    {{ form.submit(class="btn btn-primary w-100 mb-3") }}
+                    
+                    <div class="text-center">
+                        <small class="text-muted">
+                            Genom att registrera godkänner du vår 
+                            <a href="{{ url_for('pages.privacy') }}">integritetspolicy</a>.
+                        </small>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <p class="text-center mt-3">
+            Har du redan ett konto? <a href="{{ url_for('auth.login') }}">Logga in här</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

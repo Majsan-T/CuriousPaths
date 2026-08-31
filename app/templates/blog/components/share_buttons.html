@@ -1,0 +1,69 @@
+<!-- Social Share Buttons -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-share"></i> Dela inlägget</h5>
+    </div>
+    <div class="card-body">
+        <div class="d-flex gap-2 flex-wrap">
+            <!-- Twitter -->
+            <a href="https://twitter.com/intent/tweet?text={{ post.title|urlencode }}&url={{ request.url|urlencode }}" 
+               target="_blank" 
+               class="btn btn-outline-primary btn-sm"
+               title="Dela på Twitter">
+                <i class="bi bi-twitter"></i> Twitter
+            </a>
+            
+            <!-- Facebook -->
+            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.url|urlencode }}" 
+               target="_blank" 
+               class="btn btn-outline-primary btn-sm"
+               title="Dela på Facebook">
+                <i class="bi bi-facebook"></i> Facebook
+            </a>
+            
+            <!-- LinkedIn -->
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.url|urlencode }}" 
+               target="_blank" 
+               class="btn btn-outline-primary btn-sm"
+               title="Dela på LinkedIn">
+                <i class="bi bi-linkedin"></i> LinkedIn
+            </a>
+            
+            <!-- Email -->
+            <a href="mailto:?subject={{ post.title|urlencode }}&body=Läs detta: {{ request.url|urlencode }}" 
+               class="btn btn-outline-secondary btn-sm"
+               title="Dela via email">
+                <i class="bi bi-envelope"></i> Email
+            </a>
+            
+            <!-- Kopiera länk -->
+            <button type="button" 
+                    class="btn btn-outline-secondary btn-sm" 
+                    onclick="copyPostUrl()"
+                    title="Kopiera länk">
+                <i class="bi bi-link-45deg"></i> <span id="copyBtnText">Kopiera länk</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyPostUrl() {
+    const url = window.location.href;
+    
+    // Kopiera till clipboard
+    navigator.clipboard.writeText(url).then(() => {
+        // Visuell feedback
+        const btnText = document.getElementById('copyBtnText');
+        const originalText = btnText.textContent;
+        btnText.textContent = 'Kopierad!';
+        
+        setTimeout(() => {
+            btnText.textContent = originalText;
+        }, 2000);
+    }).catch(err => {
+        console.error('Kunde inte kopiera:', err);
+        alert('Länk: ' + url);
+    });
+}
+</script>

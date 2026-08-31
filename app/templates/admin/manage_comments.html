@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Hantera kommentarer - Admin{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="bi bi-chat-dots"></i> Hantera kommentarer</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="">Alla kommentarer</option>
+                    <option value="approved" {% if status == 'approved' %}selected{% endif %}>Godkända</option>
+                    <option value="pending" {% if status == 'pending' %}selected{% endif %}>Väntande</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filtrera</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Kommentarslista -->
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Författare</th>
+                    <th>Kommentar</th>
+                    <th>Inlägg</th>
+                    <th>Status</th>
+                    <th>Datum</th>
+                    <th>Åtgärder</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for comment in comments %}
+                <tr>
+                    <td>{{ comment.author.name if comment.author else 'Anonym' }}</td>
+                    <td>{{ comment.text[:80] }}...</td>
+                    <td>
+                        <a href="{{ url_for('blog.show_post', post_id=comment.post_id) }}">
+                            {{ comment.post.title[:30] }}...
+                        </a>
+                    </td>
+                    <td>
+                        <span class="badge" style="background: {{ 'linear-gradient(135deg, #4a7c59, #5a9370)' if comment.approved else 'linear-gradient(135deg, #d4915c, #e8a574)' }}">
+                            {{ 'Godkänd' if comment.approved else 'Väntar' }}
+                        </span>
+                    </td>
+                    <td>{{ comment.created_at|time_ago }}</td>
+                    <td>
+                        {% if not comment.approved %}
+                        <form method="POST" action="{{ url_for('admin.approve_comment', comment_id=comment.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success">
+                                <i class="bi bi-check-circle"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                        <form method="POST" action="{{ url_for('admin.delete_comment', comment_id=comment.id) }}" class="d-inline" onsubmit="return confirm('Radera kommentar?');">
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">Inga kommentarer hittades.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if pagination.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if pagination.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('admin.manage_comments', page=pagination.prev_num, status=status) }}">Föregående</a>
+        </li>
+        {% endif %}
+        
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('admin.manage_comments', page=page_num, status=status) }}">{{ page_num }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if pagination.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('admin.manage_comments', page=pagination.next_num, status=status) }}">Nästa</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

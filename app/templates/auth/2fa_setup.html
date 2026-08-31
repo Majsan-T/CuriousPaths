@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Aktivera 2FA - CuriousPaths{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <h2 class="text-center mb-4">
+                        <i class="bi bi-shield-lock"></i> Aktivera Tvåfaktorsautentisering (2FA)
+                    </h2>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>Vad är 2FA?</strong> Ett extra säkerhetslager som kräver både lösenord 
+                        och en 6-siffrig kod från din telefon vid inloggning.
+                    </div>
+                    
+                    <!-- Steg 1: Installera app -->
+                    <div class="mb-4">
+                        <h5><span class="badge bg-primary">Steg 1</span> Installera en Authenticator-app</h5>
+                        <p class="text-muted">Ladda ner en av dessa appar på din telefon:</p>
+                        <ul>
+                            <li><strong>Google Authenticator</strong> (iOS / Android)</li>
+                            <li><strong>Microsoft Authenticator</strong> (iOS / Android)</li>
+                            <li><strong>Authy</strong> (iOS / Android)</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Steg 2: Scanna QR-kod -->
+                    <div class="mb-4">
+                        <h5><span class="badge bg-primary">Steg 2</span> Scanna QR-koden</h5>
+                        <p class="text-muted">Öppna appen och scanna denna QR-kod:</p>
+                        
+                        <div class="text-center mb-3">
+                            <img src="data:image/png;base64,{{ qr_code }}" 
+                                 alt="2FA QR Code" 
+                                 class="img-fluid border p-3"
+                                 style="max-width: 300px;">
+                        </div>
+                        
+                        <details class="mb-3">
+                            <summary class="text-muted" style="cursor: pointer;">
+                                <small>Kan inte scanna? Ange manuellt</small>
+                            </summary>
+                            <div class="mt-2 p-3 bg-light">
+                                <p class="mb-1"><strong>Konto:</strong> {{ current_user.email }}</p>
+                                <p class="mb-0"><strong>Nyckel:</strong> <code>{{ secret }}</code></p>
+                            </div>
+                        </details>
+                    </div>
+                    
+                    <!-- Steg 3: Verifiera -->
+                    <div class="mb-4">
+                        <h5><span class="badge bg-primary">Steg 3</span> Verifiera med kod</h5>
+                        <p class="text-muted">Ange den 6-siffriga koden från appen:</p>
+                        
+                        <form method="POST">
+                            {{ form.hidden_tag() }}
+                            
+                            <div class="mb-3">
+                                {{ form.code.label(class="form-label") }}
+                                {{ form.code(class="form-control form-control-lg text-center" + (" is-invalid" if form.code.errors else ""), 
+                                           placeholder="123456",
+                                           maxlength="6",
+                                           style="letter-spacing: 0.5em; font-size: 1.5rem;") }}
+                                {% if form.code.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.code.errors %}{{ error }}{% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                {{ form.submit(class="btn btn-primary btn-lg") }}
+                                <a href="{{ url_for('auth.profile') }}" class="btn btn-outline-secondary">Avbryt</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
