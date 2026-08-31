@@ -17,10 +17,11 @@ CuriousPaths är en fullfjädrad bloggplattform som kombinerar kraftfull funktio
 #### Content Management
 - **📝 Blogg med rich text-editor** (Quill.js)
 - **🎨 Kategorier & taggar** för organisering av innehåll
+- **⚡ Snabbskapa kategori/tagg** - Skapa nya kategorier och taggar direkt i blogginläggsformuläret, utan att lämna sidan
 - **💬 Kommentarssystem** med godkännandefunktion
 - **🖼️ Media-bibliotek** med bildhantering och återanvändning
 - **📋 Post-versionshantering** - "Senast uppdaterad" visas automatiskt
-- **📅 Backdating & schemaläggning** - Publicera inlägg med anpassade datum
+- **📅 Backdating & schemaläggning** - Ange valfritt publiceringsdatum (bakåt eller framåt), inlägget blir automatiskt synligt när datumet passeras
 
 #### Säkerhet & Autentisering
 - **🔐 Komplett autentiseringssystem** med rollbaserad åtkomstkontroll
@@ -182,9 +183,11 @@ Logga in med admin-kontot och navigera till `/admin` för att:
 ---
 
 ## 📂 Projektstruktur
+
+```text
 CuriousPaths/
 ├── app/
-│   ├── init.py           # App factory
+│   ├── __init__.py           # App factory
 │   ├── models.py             # Databasmodeller
 │   ├── extensions.py         # Flask-extensions
 │   ├── commands.py           # CLI-kommandon
@@ -214,17 +217,20 @@ CuriousPaths/
 │       ├── js/
 │       ├── images/
 │       └── uploads/          # Uppladdade bilder
-├── migrations/               # Databasmigrationer
-├── instance/                 # Instansspecifik data
-├── config.py                 # Konfiguration
-├── run.py                    # Development entry point
-├── wsgi.py                   # Production entry point (Passenger/WSGI)
-├── .htaccess                 # Apache/Passenger config
-├── requirements.txt          # Python-dependencies
-├── .env.example              # Environment variables template
-├── DEPLOYMENT.md             # Deployment-guide
-├── PRODUCTION_CHECKLIST.md   # Pre/post deployment checklist
-└── README.md                 # Denna fil
+├── migrations/                # Databasmigrationer
+├── instance/                  # Instansspecifik data
+├── config.py                  # Konfiguration
+├── run.py                     # Development entry point
+├── wsgi.py                    # Production entry point (Passenger/WSGI)
+├── .htaccess                  # Apache/Passenger config
+├── requirements.txt           # Python-dependencies
+├── .env.example                # Environment variables template
+├── CHANGELOG.md                # Historik över ändringar
+├── DEPLOYMENT.md               # Deployment-guide
+├── PRODUCTION_CHECKLIST.md     # Pre/post deployment checklist
+└── README.md                   # Denna fil
+```
+
 ---
 
 ## 🔒 Säkerhetsfunktioner
@@ -237,7 +243,7 @@ CuriousPaths/
 - **Session-säkerhet** - HTTP-only cookies, SameSite
 
 ### Skydd
-- **Rate limiting** 
+- **Rate limiting**
   - Login: 5 försök per 15 minuter
   - Registrering: 5 försök per timme
   - Password reset: 3 försök per timme
@@ -270,6 +276,8 @@ Se [DEPLOYMENT.md](DEPLOYMENT.md) för detaljerad deployment-guide till Oderland
 7. **Seed data**: `flask seed-categories && flask seed-tags`
 8. **Verifiera befintliga users**: `flask verify-all-users`
 9. **Aktivera HTTPS** (Let's Encrypt via Oderland)
+
+> **Viktigt att komma ihåg:** Passenger på Oderland läser inte om ändrade `.py`- eller `.html`-filer automatiskt. Rör `tmp/restart.txt` efter varje uppladdning för att tvinga fram en omstart av processen.
 
 ### Production Checklist
 
@@ -372,6 +380,8 @@ black app/
 - [x] **2FA-autentisering (TOTP + backup-koder)**
 - [x] **Post-versionshantering**
 - [x] **Svensk tidszon-stöd**
+- [x] **Automatisk schemaläggning av publiceringsdatum**
+- [x] **Snabbskapa kategori/tagg i blogginläggsformuläret**
 
 ### 🚧 Version 1.1 (Planerat)
 - [ ] Dark mode toggle
@@ -387,6 +397,12 @@ black app/
 - [ ] Real-time notifications
 - [ ] Advanced media management (video, PDF)
 - [ ] Comment threading (svar på kommentarer)
+
+---
+
+## 📋 Changelog
+
+Se [CHANGELOG.md](CHANGELOG.md) för en historik över ändringar och buggfixar.
 
 ---
 
