@@ -42,36 +42,92 @@
     </div>
 </div>
 
-<!-- Bilder Grid -->
+<!-- Bulk Actions Form -->
 {% if images %}
-<div class="row g-3 mb-4">
-    {% for image in images %}
-    <div class="col-lg-2 col-md-3 col-sm-4 col-6">
-        <div class="card h-100 shadow-sm media-item">
-            <div class="position-relative" style="padding-top: 100%; overflow: hidden;">
-                <img src="{{ url_for('static', filename=image.url) }}" 
-                     class="position-absolute top-0 start-0 w-100 h-100" 
-                     style="object-fit: cover; cursor: pointer;"
-                     onclick="showImageModal('{{ image.filename }}', '{{ image.url }}', {{ image.size }}, '{{ image.created.strftime('%Y-%m-%d %H:%M') }}', {{ image.posts_using|length }})"
-                     alt="{{ image.filename }}">
-            </div>
-            <div class="card-body p-2">
-                <p class="mb-1 small text-truncate" title="{{ image.filename }}">
-                    <strong>{{ image.filename }}</strong>
-                </p>
-                <p class="mb-0 small text-muted">
-                    {{ (image.size / 1024) | round(1) }} KB
-                </p>
-                {% if image.posts_using %}
-                <span class="badge bg-success" title="Används av {{ image.posts_using|length }} inlägg">
-                    <i class="bi bi-link"></i> {{ image.posts_using|length }}
-                </span>
-                {% endif %}
+<form method="POST" action="{{ url_for('admin.bulk_delete_media') }}" id="bulkMediaForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body py-2">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="selectAllMedia">
+                        <label class="form-check-label" for="selectAllMedia">Markera alla</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-sm btn-danger w-100" id="bulkDeleteBtn" disabled
+                            onclick="return confirm('Radera valda bilder? Bilder som används av inlägg hoppas automatiskt över.')">
+                        <i class="bi bi-trash"></i> Radera valda
+                    </button>
+                </div>
+                <div class="col-md-6 text-end">
+                    <small class="text-muted"><span id="selectedMediaCount">0</span> valda</small>
+                </div>
             </div>
         </div>
     </div>
-    {% endfor %}
-</div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th width="40"></th>
+                        <th width="80">Förhandsvisning</th>
+                        <th>Filnamn</th>
+                        <th>Storlek</th>
+                        <th>Uppladdad</th>
+                        <th>Används</th>
+                        <th width="120">Åtgärder</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for image in images %}
+                    <tr>
+                        <td>
+                            <input type="checkbox" class="form-check-input media-checkbox" name="filenames" value="{{ image.filename }}">
+                        </td>
+                        <td>
+                            <img src="{{ url_for('static', filename=image.url) }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; cursor: pointer;"
+                                 class="media-thumb"
+                                 data-filename="{{ image.filename }}"
+                                 data-url="{{ image.url }}"
+                                 data-size="{{ image.size }}"
+                                 data-created="{{ image.created.strftime('%Y-%m-%d %H:%M') }}"
+                                 data-posts-count="{{ image.posts_using|length }}"
+                                 alt="{{ image.filename }}">
+                        </td>
+                        <td class="text-truncate" style="max-width: 200px;" title="{{ image.filename }}">{{ image.filename }}</td>
+                        <td>{{ (image.size / 1024) | round(1) }} KB</td>
+                        <td>{{ image.created.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            {% if image.posts_using %}
+                            <span class="badge bg-success" title="Används av {{ image.posts_using|length }} inlägg">
+                                <i class="bi bi-link"></i> {{ image.posts_using|length }}
+                            </span>
+                            {% else %}
+                            <span class="text-muted">–</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-outline-primary media-info-btn" title="Info"
+                                    data-filename="{{ image.filename }}"
+                                    data-url="{{ image.url }}"
+                                    data-size="{{ image.size }}"
+                                    data-created="{{ image.created.strftime('%Y-%m-%d %H:%M') }}"
+                                    data-posts-count="{{ image.posts_using|length }}">
+                                <i class="bi bi-info-circle"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</form>
 
 <!-- Pagination -->
 {% if pages > 1 %}
@@ -110,7 +166,9 @@
     <p class="text-muted mt-3">Inga bilder hittades</p>
 </div>
 {% endif %}
+{% endblock %}
 
+{% block extra_js %}
 <!-- Image Modal -->
 <div class="modal fade" id="imageModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -159,6 +217,34 @@
 </div>
 
 <script>
+
+document.getElementById('selectAllMedia').addEventListener('change', function() {
+    document.querySelectorAll('.media-checkbox').forEach(cb => cb.checked = this.checked);
+    updateMediaSelectedCount();
+});
+
+document.querySelectorAll('.media-checkbox').forEach(cb => {
+    cb.addEventListener('change', updateMediaSelectedCount);
+});
+
+document.querySelectorAll('.media-thumb, .media-info-btn').forEach(el => {
+    el.addEventListener('click', function() {
+        showImageModal(
+            this.dataset.filename,
+            this.dataset.url,
+            parseInt(this.dataset.size),
+            this.dataset.created,
+            parseInt(this.dataset.postsCount)
+        );
+    });
+});
+
+function updateMediaSelectedCount() {
+    const count = document.querySelectorAll('.media-checkbox:checked').length;
+    document.getElementById('selectedMediaCount').textContent = count;
+    document.getElementById('bulkDeleteBtn').disabled = count === 0;
+}
+
 let currentImageFilename = '';
 
 function showImageModal(filename, url, size, created, postsCount) {

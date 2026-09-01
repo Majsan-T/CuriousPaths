@@ -52,8 +52,9 @@
                 <!-- Sortering -->
                 <div class="col-md-2">
                     <select name="sort" class="form-select">
-                        <option value="desc" {% if sort == 'desc' %}selected{% endif %}>Nyast först</option>
-                        <option value="asc" {% if sort == 'asc' %}selected{% endif %}>Äldst först</option>
+                        <option value="created_desc" {% if sort == 'created_desc' or not sort %}selected{% endif %}>Nyast skapade</option>
+                        <option value="created_asc" {% if sort == 'created_asc' %}selected{% endif %}>Äldst skapade</option>
+                        <option value="updated_desc" {% if sort == 'updated_desc' %}selected{% endif %}>Senast ändrade</option>
                     </select>
                 </div>
                 
@@ -124,7 +125,7 @@
 
                 <p class="card-text">
                     <small class="text-muted">
-                        <i class="bi bi-calendar"></i> {{ ((post.published_at or post.created_at)|swedish_time).strftime('%Y-%m-%d') }}
+                        <i class="bi bi-calendar"></i> {{ ((post.published_at or post.created_at)|swedish_time).strftime('%Y-%m-%d %H:%M') }}
 
                         {% if post.updated_at and (post.updated_at - post.created_at).total_seconds() > 60 %}
                         <span class="mx-1">•</span>

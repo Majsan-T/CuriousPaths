@@ -134,11 +134,11 @@
                         <td>{{ post.views }}</td>
                         <td>
                             <small class="text-muted">
-                                {{ (post.created_at|swedish_time).strftime('%Y-%m-%d') }}
+                                {{ (post.created_at|swedish_time).strftime('%Y-%m-%d %H:%M') }}
                                 {% if post.updated_at and (post.updated_at - post.created_at).total_seconds() > 60 %}
                                 <br>
                                 <span class="badge bg-info text-dark">
-                                    <i class="bi bi-pencil-square"></i> {{ (post.updated_at|swedish_time).strftime('%m-%d %H:%M') }}
+                                    <i class="bi bi-pencil-square"></i> {{ (post.updated_at|swedish_time).strftime('%Y-%m-%d %H:%M') }}
                                 </span>
                                 {% endif %}
                             </small>

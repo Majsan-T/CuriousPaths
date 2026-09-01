@@ -30,7 +30,7 @@
                 
                 <div class="d-flex flex-wrap gap-3 text-muted mb-3">
                     <span><i class="bi bi-person"></i> {{ post.author.name if post.author else 'Okänd' }}</span>
-                    <span><i class="bi bi-calendar"></i> {{ ((post.published_at or post.created_at)|swedish_time).strftime('%d %B %Y %H:%M') }}</span>
+                    <span><i class="bi bi-calendar"></i> {{ ((post.published_at or post.created_at)|swedish_time).strftime('%Y-%m-%d %H:%M') }}</span>
 
                     {% if post.updated_at and (post.updated_at - post.created_at).total_seconds() > 60 %}
                     <span class="mx-2">•</span>

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% import "macros/image_macros.html" as img %}
+
+{% block title %}Alla kategorier - CuriousPaths{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('blog.index') }}">Blogg</a></li>
+                <li class="breadcrumb-item active">Kategorier</li>
+            </ol>
+        </nav>
+
+        <h1><i class="bi bi-folder"></i> Alla kategorier</h1>
+        <p class="text-muted">{{ categories|length }} kategorier</p>
+    </div>
+</div>
+
+{% if categories %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for category, post_count in categories %}
+    <div class="col">
+        <a href="{{ url_for('blog.category', slug=category.name) }}" class="text-decoration-none">
+            <div class="card h-100 shadow-sm hover-lift">
+                {{ img.category_image(category, css_class='card-img-top', style='height: 160px; object-fit: cover;', use_gradient=True) }}
+                <div class="card-body text-center">
+                    <h5 class="card-title mb-1 text-dark">{{ category.title }}</h5>
+                    {% if category.description %}
+                    <p class="text-muted small mb-2">{{ category.description[:80] }}{% if category.description|length > 80 %}...{% endif %}</p>
+                    {% endif %}
+                    <span class="badge bg-secondary">{{ post_count }} inlägg</span>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info text-center">
+    <i class="bi bi-info-circle"></i> Inga kategorier än.
+</div>
+{% endif %}
+
+<div class="mt-4">
+    <a href="{{ url_for('blog.index') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Tillbaka till bloggen
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.hover-lift {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.15) !important;
+}
+</style>
+{% endblock %}

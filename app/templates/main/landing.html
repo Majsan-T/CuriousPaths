@@ -39,31 +39,37 @@
 <!-- Quick Stats -->
 <div class="row mb-5">
     <div class="col-md-4 mb-3">
-        <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);">
-            <div class="card-body text-white text-center py-2">
-                <i class="bi bi-file-text" style="font-size: 2rem; opacity: 0.8;"></i>
-                <h3 class="mt-3 mb-1">{{ total_posts }}</h3>
-                <p class="mb-0">Blogginlägg</p>
+        <a href="{{ url_for('blog.index') }}" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 hover-lift" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);">
+                <div class="card-body text-white text-center py-2">
+                    <i class="bi bi-file-text" style="font-size: 2rem; opacity: 0.8;"></i>
+                    <h3 class="mt-3 mb-1">{{ total_posts }}</h3>
+                    <p class="mb-0">Blogginlägg</p>
+                </div>
             </div>
-        </div>
+        </a>
     </div>
     <div class="col-md-4 mb-3">
-        <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);">
-            <div class="card-body text-white text-center py-2">
-                <i class="bi bi-folder" style="font-size: 2rem; opacity: 0.8;"></i>
-                <h3 class="mt-3 mb-1">{{ total_categories }}</h3>
-                <p class="mb-0">Kategorier</p>
+        <a href="{{ url_for('blog.all_categories') }}" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 hover-lift" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);">
+                <div class="card-body text-white text-center py-2">
+                    <i class="bi bi-folder" style="font-size: 2rem; opacity: 0.8;"></i>
+                    <h3 class="mt-3 mb-1">{{ total_categories }}</h3>
+                    <p class="mb-0">Kategorier</p>
+                </div>
             </div>
-        </div>
+        </a>
     </div>
     <div class="col-md-4 mb-3">
-        <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);">
-            <div class="card-body text-white text-center py-2">
-                <i class="bi bi-tags" style="font-size: 2rem; opacity: 0.8;"></i>
-                <h3 class="mt-3 mb-1">{{ total_tags }}</h3>
-                <p class="mb-0">Taggar</p>
+        <a href="{{ url_for('blog.all_tags') }}" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 hover-lift" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);">
+                <div class="card-body text-white text-center py-2">
+                    <i class="bi bi-tags" style="font-size: 2rem; opacity: 0.8;"></i>
+                    <h3 class="mt-3 mb-1">{{ total_tags }}</h3>
+                    <p class="mb-0">Taggar</p>
+                </div>
             </div>
-        </div>
+        </a>
     </div>
 </div>
 
@@ -125,7 +131,7 @@
 
 <!-- Populära kategorier -->
 {% if popular_categories %}
-<div class="row mb-5">
+<div class="row mb-5" id="categories">
     <div class="col-12">
         <h3 class="mb-4"><i class="bi bi-bookmark-star"></i> Utforska kategorier</h3>
     </div>

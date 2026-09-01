@@ -591,6 +591,42 @@ def delete_media(filename):
     return redirect(url_for('admin.media_library'))
 
 
+@admin_bp.route('/media/bulk-delete', methods=['POST'])
+@login_required
+@admin_required
+def bulk_delete_media():
+    """Radera flera bilder samtidigt."""
+    from pathlib import Path
+
+    filenames = request.form.getlist('filenames')
+
+    if not filenames:
+        flash('Inga bilder valda.', 'warning')
+        return redirect(url_for('admin.media_library'))
+
+    deleted = 0
+    skipped = []
+
+    for filename in filenames:
+        file_path = f'uploads/blog/{filename}'
+        posts_using = BlogPost.query.filter(BlogPost.image == file_path).all()
+
+        if posts_using:
+            skipped.append(filename)
+            continue
+
+        full_path = Path(current_app.static_folder) / file_path
+        if full_path.exists():
+            full_path.unlink()
+            deleted += 1
+
+    if deleted:
+        flash(f'{deleted} bild(er) raderade!', 'success')
+    if skipped:
+        flash(f'{len(skipped)} bild(er) kunde inte raderas - används av inlägg: {", ".join(skipped)}', 'warning')
+
+    return redirect(url_for('admin.media_library'))
+
 @admin_bp.route('/media/usage/<path:filename>')
 @login_required
 @admin_required

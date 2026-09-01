@@ -10,25 +10,9 @@ from app.utils.timezone import to_swedish_time
 
 
 def format_datetime(value, format='medium', locale='sv'):
-    """
-    Formatera datetime (tillfälligt utan Babel).
-    
-    Exempel:
-        {{ post.created_at|datetime }}
-        {{ post.created_at|datetime('full') }}
-    """
     if value is None:
         return ''
-    
-    # Enkel formatering utan Babel (tillfälligt)
-    if format == 'full':
-        return value.strftime('%A %d %B %Y %H:%M:%S')
-    elif format == 'long':
-        return value.strftime('%d %B %Y %H:%M')
-    elif format == 'short':
-        return value.strftime('%Y-%m-%d %H:%M')
-    else:  # medium
-        return value.strftime('%d %b %Y %H:%M')
+    return value.strftime('%Y-%m-%d %H:%M')
 
 
 def truncate_html(html, length=200, end='...'):

@@ -46,10 +46,12 @@ def index(page=1):
     query = _visible_posts_query()
     
     # Sortering
-    sort = request.args.get('sort', 'desc')
-    if sort == 'asc':
+    sort = request.args.get('sort', 'created_desc')
+    if sort == 'created_asc':
         query = query.order_by(BlogPost.created_at.asc())
-    else:
+    elif sort == 'updated_desc':
+        query = query.order_by(BlogPost.updated_at.desc(), BlogPost.created_at.desc())
+    else:  # created_desc - standard
         query = query.order_by(BlogPost.created_at.desc())
     
     # Sökning
@@ -239,6 +241,47 @@ def tag(slug):
                          pagination=pagination,
                          meta=meta)
 
+@blog_bp.route('/kategorier')
+def all_categories():
+    """Visa alla kategorier med antal synliga inlägg i varje."""
+    from sqlalchemy import func
+
+    now = datetime.now(timezone.utc)
+    categories = db.session.query(
+        Category,
+        func.count(BlogPost.id).label('post_count')
+    ).outerjoin(
+        BlogPost,
+        db.and_(
+            BlogPost.category_id == Category.id,
+            BlogPost.is_published == True,
+            db.or_(BlogPost.published_at == None, BlogPost.published_at <= now)
+        )
+    ).group_by(Category.id).order_by(Category.title).all()
+
+    return render_template('blog/blog_categories.html', categories=categories)
+
+
+@blog_bp.route('/taggar')
+def all_tags():
+    """Visa alla taggar med antal synliga inlägg i varje."""
+    from sqlalchemy import func
+
+    now = datetime.now(timezone.utc)
+    tags = db.session.query(
+        Tag,
+        func.count(BlogPost.id).label('post_count')
+    ).outerjoin(
+        Tag.posts
+    ).filter(
+        db.or_(BlogPost.id == None, db.and_(
+            BlogPost.is_published == True,
+            db.or_(BlogPost.published_at == None, BlogPost.published_at <= now)
+        ))
+    ).group_by(Tag.id).order_by(Tag.name).all()
+
+    return render_template('blog/blog_tags.html', tags=tags)
+
 
 # ===================================================
 # ✍️ SKAPA & REDIGERA INLÄGG
@@ -403,11 +446,13 @@ def edit_post(post_id):
         return redirect(url_for('blog.show_post', post_id=post.id))
 
     elif request.method == 'GET':
-        # Förifyll formulär
-        form.is_published.data = post.is_published
+        form.category.data = post.category_id
         form.tags.data = [t.id for t in post.tags.all()]
         if post.published_at:
+            form.is_published.data = False
             form.published_at.data = to_swedish_time(post.published_at).replace(tzinfo=None)
+        else:
+            form.is_published.data = post.is_published
 
     return render_template('blog/blog_form.html', form=form, post=post, title='Redigera inlägg')
 
